@@ -1,10 +1,13 @@
-/*! Meridian base.css v0.8.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.10.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
  *
  * Perillas, en el <html> de la app (todas opcionales; sin atributo = el valor por defecto):
- *   data-tint="cool | neutral | warm"      color de fondos y bordes          (cool)
+ *   data-tint="cool | neutral | warm"      atajo del ambiente (fondos y bordes) (cool)
+ *   --tint-h / --tint-c                    ambiente en claro: matiz (0-360) y fuerza (0-0.04)
+ *   --tint-h-d / --tint-c-d                ambiente en oscuro (por defecto, los de claro)
+ *   --dl                                   profundidad del oscuro: luminosidad del fondo (0.12-0.20)
  *   data-shape="sharp | soft | round"      radios                            (soft)
  *   data-density="comfortable | compact"   alto de filas y controles         (comfortable)
  *   data-voice="sans | serif"              fuente del texto escrito (.note)  (sans)
@@ -128,6 +131,9 @@
     --accent: oklch(0.62 0.17 255);
     --tint-h: 255;
     --tint-c: 0.014;
+    --tint-h-d: var(--tint-h);
+    --tint-c-d: calc(var(--tint-c) * 1);
+    --dl: 0.16;
     --r1: 6px;
     --r2: 10px;
     --r3: 14px;
@@ -141,9 +147,12 @@
   [data-tint="neutral"] {
     --tint-c: 0;
   }
+  /* El cálido es papel en claro y casi neutro en oscuro: un matiz amarillo con fuerza sobre fondo oscuro da marrón
+     sucio (sepia). */
   [data-tint="warm"] {
-    --tint-h: 75;
-    --tint-c: 0.022;
+    --tint-h: 80;
+    --tint-c: 0.012;
+    --tint-c-d: calc(var(--tint-c) * 0.35);
   }
   [data-shape="sharp"] {
     --r1: 3px;
@@ -190,41 +199,41 @@
   :root {
     --bg: light-dark(
       oklch(0.965 var(--tint-c) var(--tint-h)),
-      oklch(0.16 var(--tint-c) var(--tint-h))
+      oklch(var(--dl) var(--tint-c-d) var(--tint-h-d))
     );
     --surface: light-dark(
       oklch(0.995 calc(var(--tint-c) * 0.4) var(--tint-h)),
-      oklch(0.205 var(--tint-c) var(--tint-h))
+      oklch(calc(var(--dl) + 0.045) var(--tint-c-d) var(--tint-h-d))
     );
     --surface-2: light-dark(
       oklch(0.94 var(--tint-c) var(--tint-h)),
-      oklch(0.25 var(--tint-c) var(--tint-h))
+      oklch(calc(var(--dl) + 0.09) var(--tint-c-d) var(--tint-h-d))
     );
-    --field: light-dark(oklch(1 0 0), oklch(0.18 var(--tint-c) var(--tint-h)));
+    --field: light-dark(oklch(1 0 0), oklch(calc(var(--dl) + 0.02) var(--tint-c-d) var(--tint-h-d)));
     --line: light-dark(
       oklch(0.9 var(--tint-c) var(--tint-h)),
-      oklch(0.29 var(--tint-c) var(--tint-h))
+      oklch(calc(var(--dl) + 0.13) var(--tint-c-d) var(--tint-h-d))
     );
     --line-strong: light-dark(
       oklch(0.62 var(--tint-c) var(--tint-h)),
-      oklch(0.46 var(--tint-c) var(--tint-h))
+      oklch(calc(var(--dl) + 0.3) var(--tint-c-d) var(--tint-h-d))
     );
     --text: light-dark(
       oklch(0.2 calc(var(--tint-c) * 0.8) var(--tint-h)),
-      oklch(0.95 calc(var(--tint-c) * 0.4) var(--tint-h))
+      oklch(0.95 calc(var(--tint-c-d) * 0.4) var(--tint-h-d))
     );
     --muted: light-dark(
       oklch(0.46 calc(var(--tint-c) * 0.9) var(--tint-h)),
-      oklch(0.72 calc(var(--tint-c) * 0.7) var(--tint-h))
+      oklch(0.72 calc(var(--tint-c-d) * 0.7) var(--tint-h-d))
     );
 
     /* Acento: relleno, texto sobre el relleno, texto de acento sobre superficie y fondo suave */
     --accent-fill: light-dark(
-      oklch(from var(--accent) clamp(0.5, l, 0.66) c h),
+      oklch(from var(--accent) clamp(0.5, l, 0.74) c h),
       oklch(from var(--accent) clamp(0.62, l, 0.8) c h)
     );
     --on-accent: light-dark(
-      oklch(from var(--accent) clamp(0.16, calc((0.62 - clamp(0.5, l, 0.66)) * 1000), 1) 0 0),
+      oklch(from var(--accent) clamp(0.16, calc((0.62 - clamp(0.5, l, 0.74)) * 1000), 1) 0 0),
       oklch(from var(--accent) clamp(0.16, calc((0.62 - clamp(0.62, l, 0.8)) * 1000), 1) 0 0)
     );
     --accent-text: light-dark(
@@ -884,6 +893,27 @@
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r2);
+  }
+
+  /* Lista de datos clave-valor (Ajustes → Estado): <dl class="kv"><dt>Versión</dt><dd>v1.2.3</dd>…</dl> */
+  .kv {
+    display: grid;
+    grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    font-size: var(--text-md);
+    line-height: var(--lh-md);
+  }
+  .kv dt {
+    color: var(--muted);
+    font-weight: var(--weight-medium);
+  }
+  .kv dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
   }
 
   /* Tablas: cabecera fija, números a la derecha, estado como chip, acciones en la última columna */
