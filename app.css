@@ -612,3 +612,14 @@ td.share {
 .bulk-bar .date-input {
   flex: none;
 }
+
+/* La campana junto al logo, en la barra lateral del PC. */
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.sidebar-head .brand {
+  min-width: 0;
+}
