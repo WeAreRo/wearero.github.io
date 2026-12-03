@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.12.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.12.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -390,7 +390,7 @@
     top: 0;
     align-self: flex-start;
     flex: none;
-    width: 12.5rem;
+    width: 14rem;
     height: 100dvh;
     padding: var(--space-4) var(--space-3);
     display: flex;
@@ -399,6 +399,20 @@
     overflow-y: auto;
     background: var(--surface);
     border-right: 1px solid var(--line);
+  }
+  /* Logo y nombre a la izquierda, campana (§11.7) a la derecha, en la misma fila */
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+  }
+  .topbar .btn-bell {
+    margin-left: auto;
+  }
+  .brand-row > .brand {
+    flex: 1;
+    min-width: 0;
   }
   .brand {
     display: flex;
@@ -533,7 +547,8 @@
       border-right: 0;
       border-top: 1px solid var(--line);
     }
-    .sidebar .brand {
+    .sidebar .brand,
+    .sidebar .brand-row {
       display: none;
     }
     .nav {
