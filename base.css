@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.12.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.13.2 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -1282,6 +1282,17 @@
       opacity: 1;
       transform: none;
     }
+  }
+
+  /* Estado de carga (§11.8): un texto corto, o lo que está pidiendo datos se atenúa (htmx pone .htmx-request) */
+  .loading {
+    color: var(--muted);
+    font-size: var(--text-md);
+    line-height: var(--lh-md);
+  }
+  .htmx-request {
+    opacity: 0.6;
+    transition: opacity var(--t-fast) var(--ease);
   }
 
   /* Estado vacío: un mensaje y la acción para crear lo primero */
