@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.15.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.16.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -1657,7 +1657,8 @@
   @keyframes calendar-slide-prev { from { opacity: 0; transform: translateX(-12px); } }
   @keyframes calendar-zoom-in { from { opacity: 0; transform: scale(1.06); } }
   @keyframes calendar-zoom-out { from { opacity: 0; transform: scale(0.94); } }
-  .calendar-pop {
+  .calendar-pop,
+  .clock-pop {
     position: fixed; /* lo ubica calendario.js junto al campo: así ni un <dialog> ni un contenedor con scroll lo cortan */
     top: 0;
     left: 0;
@@ -1670,12 +1671,14 @@
     border-radius: var(--r2);
     box-shadow: var(--shadow-lg);
   }
-  .calendar-sheet {
+  .calendar-sheet,
+  .clock-sheet {
     width: min(22rem, calc(100vw - 2rem));
     padding: var(--space-3);
   }
   @media (max-width: 45rem) {
-    .calendar-pop {
+    .calendar-pop,
+    .clock-pop {
       position: fixed;
       top: auto;
       right: var(--space-3);
@@ -1684,8 +1687,240 @@
       width: auto;
       max-width: none;
     }
-    .calendar-sheet {
+    .calendar-sheet,
+    .clock-sheet {
       margin: auto auto var(--space-3);
+    }
+  }
+
+  /* Reloj (§11.10): lo dibuja time.js. Rueda (una columna por unidad) o dial (primero la hora, luego los minutos) */
+  .clock-pop {
+    width: 16rem;
+  }
+  .clock-pop.clock-pop-dt {
+    width: 19.5rem;
+  }
+  .clock {
+    --clock-h: 2.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+  }
+  .clock-wheels {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+  }
+  .clock-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: var(--clock-h);
+    transform: translateY(-50%);
+    border-radius: var(--r2);
+    background: color-mix(in oklch, var(--accent-fill) 16%, transparent);
+    border: 1px solid color-mix(in oklch, var(--accent-fill) 45%, transparent);
+    pointer-events: none;
+  }
+  .clock-col {
+    position: relative;
+    flex: 1;
+    height: calc(var(--clock-h) * 5);
+    padding: calc(var(--clock-h) * 2) 0;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    border-radius: var(--r2);
+    mask-image: linear-gradient(to bottom, transparent, #000 28%, #000 72%, transparent);
+  }
+  .clock-col::-webkit-scrollbar {
+    display: none;
+  }
+  .clock-col {
+    cursor: grab;
+  }
+  .clock-col.is-drag {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+  .clock-col:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .clock-item {
+    display: block;
+    width: 100%;
+    height: var(--clock-h);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-lg);
+    font-variant-numeric: tabular-nums;
+    scroll-snap-align: center;
+    cursor: pointer;
+  }
+  .clock-item.is-on {
+    color: var(--text);
+    font-weight: var(--weight-strong);
+  }
+  .clock-item.is-warn {
+    color: var(--warn-text);
+  }
+  .clock-item.is-blocked {
+    opacity: 0.35;
+    text-decoration: line-through;
+  }
+  .clock-colon {
+    align-self: center;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    color: var(--muted);
+  }
+  .clock-note {
+    min-height: calc(var(--text-sm) * 1.4);
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+  .clock-note[data-kind="warn"] {
+    color: var(--warn-text);
+  }
+  .clock-note[data-kind="blocked"] {
+    color: var(--danger-text);
+  }
+  .clock-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+  .clock-foot .btn-ghost:first-child {
+    margin-right: auto;
+  }
+  .clock-done[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .clock-sep {
+    width: 100%;
+    margin: var(--space-2) 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .clock-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+  }
+  .clock-digit {
+    min-width: 4rem;
+    padding: var(--space-1) var(--space-3);
+    border: 0;
+    border-radius: var(--r2);
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--text-2xl, 2rem);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background var(--t-base) var(--ease), color var(--t-base) var(--ease);
+  }
+  .clock-digit[aria-pressed="true"] {
+    background: color-mix(in oklch, var(--accent-fill) 22%, var(--surface));
+    color: var(--text);
+  }
+  .clock-dial {
+    width: 100%;
+    max-width: 15rem;
+    margin: 0 auto;
+    touch-action: none;
+    user-select: none;
+  }
+  .clock-dial:focus {
+    outline: none;
+  }
+  .clock-dial:focus-visible .clock-dial-bg {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .clock-dial-bg {
+    fill: var(--surface);
+    stroke: var(--line);
+  }
+  .clock-hand {
+    stroke: var(--accent-fill);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .clock-pivot {
+    fill: var(--accent-fill);
+  }
+  .clock-knob {
+    fill: var(--accent-fill);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .clock-knob.is-pop {
+    animation: clock-pop calc(var(--t-base) * 2) var(--ease);
+  }
+  .clock-knob-text {
+    fill: var(--on-accent);
+    font-size: 14px;
+    font-weight: var(--weight-strong);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .clock-ring.is-in {
+    animation: clock-ring-in calc(var(--t-base) * 2) var(--ease);
+    transform-origin: 130px 130px;
+  }
+  .clock-num {
+    fill: var(--text);
+    font-size: 14px;
+    pointer-events: none;
+    transition: opacity var(--t-fast) var(--ease), fill var(--t-fast) var(--ease);
+  }
+  .clock-num.is-on {
+    opacity: 0; /* la perilla lo tapa; al irse la perilla, el número vuelve */
+  }
+  @keyframes clock-ring-in {
+    from { opacity: 0; transform: scale(0.9) rotate(-12deg); }
+  }
+  @keyframes clock-pop {
+    from { transform: scale(0.7); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clock-ring.is-in,
+    .clock-knob.is-pop {
+      animation: none;
+    }
+  }
+  .clock-num.is-warn {
+    fill: var(--warn-text);
+  }
+  .clock-num.is-blocked {
+    opacity: 0.35;
+  }
+
+  /* «Volver» de las páginas de referencia y las muestras (volver.js) */
+  .volver {
+    position: fixed;
+    left: var(--space-4);
+    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: 70;
+    box-shadow: var(--shadow-md);
+  }
+  @media (max-width: 45rem) {
+    .volver {
+      bottom: calc(4rem + var(--space-3) + env(safe-area-inset-bottom));
     }
   }
 
