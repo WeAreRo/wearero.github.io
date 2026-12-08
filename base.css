@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.16.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.16.3 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -1796,6 +1796,14 @@
   .clock-note[data-kind="blocked"] {
     color: var(--danger-text);
   }
+  .clock-suggest {
+    min-height: 0;
+    padding: 0 var(--space-2);
+    font-size: inherit;
+    font-weight: var(--weight-strong);
+    color: var(--accent-text);
+    vertical-align: baseline;
+  }
   .clock-foot {
     display: flex;
     justify-content: flex-end;
@@ -1908,20 +1916,6 @@
   }
   .clock-num.is-blocked {
     opacity: 0.35;
-  }
-
-  /* «Volver» de las páginas de referencia y las muestras (volver.js) */
-  .volver {
-    position: fixed;
-    left: var(--space-4);
-    bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-    z-index: 70;
-    box-shadow: var(--shadow-md);
-  }
-  @media (max-width: 45rem) {
-    .volver {
-      bottom: calc(4rem + var(--space-3) + env(safe-area-inset-bottom));
-    }
   }
 
   /* Diálogo de confirmación: <dialog class="dialog">; el foco parte en Cancelar */
