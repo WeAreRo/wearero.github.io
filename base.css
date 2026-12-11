@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.16.3 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.18.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -9,7 +9,7 @@
  *   --tint-h-d / --tint-c-d                ambiente en oscuro (por defecto, los de claro)
  *   --dl                                   profundidad del oscuro: luminosidad del fondo (0.12-0.20)
  *   data-shape="sharp | soft | round"      radios                            (soft)
- *   data-density="comfortable | compact"   alto de filas y controles         (comfortable)
+ *   data-density="compact | comfortable | dense"   alto de filas y controles   (compact)
  *   data-voice="sans | serif"              fuente del texto escrito (.note)  (sans)
  *   data-numbers="inter | mono"            fuente de las cifras (.num)       (inter)
  *   --accent: #rrggbb                      en app.css, sobre :root           (azul de referencia)
@@ -137,8 +137,8 @@
     --r1: 6px;
     --r2: 10px;
     --r3: 14px;
-    --row: 3rem;
-    --ctrl-base: 2.5rem;
+    --row: 2.25rem;
+    --ctrl-base: 2rem;
     --font-note: var(--font-sans);
     --note-size: var(--text-base);
     --font-num: var(--font-sans);
@@ -164,9 +164,27 @@
     --r2: 16px;
     --r3: 24px;
   }
-  [data-density="compact"] {
-    --row: 2.25rem;
-    --ctrl-base: 2rem;
+  [data-density="comfortable"] {
+    --row: 3rem;
+    --ctrl-base: 2.5rem;
+  }
+  /* La más apretada: listados largos (historiales, colas, registros) en escritorio. En pantallas táctiles la fila vuelve a 2,75 rem. */
+  [data-density="dense"] {
+    --row: 1.75rem;
+    --ctrl-base: 1.5rem;
+    --head: 2rem;
+  }
+  @media (pointer: coarse) {
+    [data-density="dense"] {
+      --row: 2.75rem;
+    }
+  }
+  [data-density="dense"] .table td {
+    font-size: var(--text-sm);
+  }
+  [data-density="dense"] .chip {
+    height: 1.25rem;
+    padding: 0 0.5rem;
   }
   [data-voice="serif"] {
     --font-note: var(--font-serif);
@@ -185,11 +203,13 @@
   }
 
   /* El objetivo táctil mínimo es de 44 px en pantallas táctiles, sea cual sea la densidad */
-  :root {
+  :root,
+  [data-density] {
     --ctrl: var(--ctrl-base);
   }
   @media (pointer: coarse) {
-    :root {
+    :root,
+    [data-density] {
       --ctrl: max(var(--ctrl-base), 2.75rem);
     }
   }
@@ -966,7 +986,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    height: 2.5rem;
+    height: var(--head, 2.5rem);
     padding: 0 var(--space-3);
     background: var(--surface);
     border-bottom: 1px solid var(--line);
@@ -997,6 +1017,39 @@
   }
   .table tbody tr:hover {
     background: var(--surface-2);
+  }
+  /* Columnas ordenables (table.js): el chevron aparece al pasar el puntero (siempre tenue en pantallas táctiles) y queda fijo en la columna activa */
+  .table th.sortable-th {
+    cursor: pointer;
+    user-select: none;
+  }
+  .table th.sortable-th:hover {
+    color: var(--text);
+  }
+  .table th.sortable-th:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .table th .sort-icon {
+    margin-left: var(--space-1);
+    opacity: 0;
+    vertical-align: -0.125rem;
+    transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  }
+  .table th.sortable-th:hover .sort-icon {
+    opacity: 0.5;
+  }
+  @media (hover: none) {
+    .table th.sortable-th .sort-icon {
+      opacity: 0.35;
+    }
+  }
+  .table th[aria-sort] .sort-icon {
+    opacity: 1;
+    color: var(--accent-text);
+  }
+  .table th[aria-sort="ascending"] .sort-icon {
+    transform: rotate(180deg);
   }
   .table tbody tr[aria-selected="true"] {
     background: var(--accent-soft);
