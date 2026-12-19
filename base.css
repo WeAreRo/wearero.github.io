@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.23.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.25.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -1368,6 +1368,94 @@
     font-size: var(--text-sm);
   }
 
+  /* Días de la semana como botones de alternar (L M M J V S D): recurrence.js los usa, y sirven donde haya que elegir días. */
+  .day-toggles {
+    display: flex;
+    gap: var(--space-1);
+  }
+  .day-toggles label {
+    position: relative;
+    flex: 1;
+    text-align: center;
+  }
+  .day-toggles input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .day-toggles span {
+    display: block;
+    padding: var(--space-2) 0;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r1);
+    background: var(--surface);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-toggles input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+  .day-toggles input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Editor de recurrencia (recurrence.js, ESTANDAR §16) */
+  .rec {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .rec[hidden],
+  .rec [hidden] {
+    display: none;
+  }
+  .rec-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: end;
+  }
+  .rec-row > .field {
+    flex: 1 1 8rem;
+    min-width: 0;
+  }
+  .rec-check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--text-sm);
+  }
+  .rec-preview {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+  }
+  .rec-text {
+    font-weight: var(--weight-strong);
+  }
+  .rec-dates {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec-dates li {
+    padding: 3px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .rec-moved,
+  .rec-none {
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+
   /* Gráficos (chart.js, ESTANDAR §11.12). Ocho series en orden fijo, validadas para daltonismo y contraste en claro y oscuro.
      Una serie sola usa el acento de la app; con dos o más, estos colores (el color sigue a la entidad, no a su posición). */
   :root {
@@ -1398,6 +1486,10 @@
     display: flex;
     overflow-x: auto;
     overscroll-behavior-x: contain;
+  }
+  /* en el gráfico que se desplaza, el dedo también arrastra en horizontal (con pan-y el arrastre no llegaba al contenedor) */
+  .chart-plot.chart-scroll svg:not(.icon) {
+    touch-action: pan-x pan-y;
   }
   .chart-scroll svg:not(.icon) {
     flex: 0 0 auto;
@@ -2271,6 +2363,45 @@
     background: color-mix(in oklch, var(--accent), white 55%);
     clip-path: polygon(100% 0, 0 100%, 0 0);
   }
+  /* La foto del día (forma de página con size: "large"): casillas altas, el número arriba a la izquierda y la imagen inclinada en la esquina */
+  .calendar[data-size="large"] .calendar-day {
+    min-height: 5rem;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: var(--space-1);
+    overflow: hidden;
+  }
+  .calendar[data-size="large"] .calendar-num {
+    position: relative;
+    z-index: 1;
+  }
+  .calendar-photo {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: min(3.25rem, 70%);
+    aspect-ratio: 1;
+    padding: 2px;
+    border-radius: 2px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px color-mix(in oklch, black 38%, transparent);
+    transform: rotate(4deg);
+    pointer-events: auto;
+  }
+  .calendar-photo[data-tilt="left"] {
+    transform: rotate(-4deg);
+  }
+  .calendar-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .calendar[data-size="large"] .calendar-dots {
+    right: auto;
+    left: var(--space-1);
+    justify-content: flex-start;
+  }
   .calendar-sticker.is-key {
     position: static;
     display: inline-block;
@@ -2308,6 +2439,39 @@
   }
   .calendar-tip[hidden] {
     display: none;
+  }
+  /* La vista previa de un sticker (sticker.preview): una tarjeta con la imagen y el texto que da la app, medio segundo después de pasar el puntero */
+  .calendar-peek {
+    position: fixed;
+    z-index: 91;
+    display: grid;
+    gap: var(--space-1);
+    max-width: 15rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r2);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+  }
+  .calendar-peek[hidden],
+  .calendar-peek [hidden] {
+    display: none;
+  }
+  .calendar-peek img {
+    display: block;
+    width: 100%;
+    max-height: 14rem;
+    object-fit: contain;
+    border-radius: var(--r1);
+  }
+  .calendar-peek figcaption {
+    font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+    color: var(--muted);
+    text-align: center;
   }
   .calendar-cells {
     display: grid;
