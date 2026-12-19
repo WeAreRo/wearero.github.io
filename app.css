@@ -329,12 +329,11 @@ section.card {
 }
 
 /* ───────────── Gráfico de gasto proyectado ─────────────
-   Columnas apiladas por categoría. Los tonos son los de series de `base.css` (`--series-1` a `--series-7` y
-   `--series-other`). Cada categoría conserva su tono (por orden de creación); las que pasan de siete van en «Otras». */
-.viz-section {
+   El gráfico es `MeridianChart` (`/meridian/chart.js`) con barras apiladas; aquí solo el marco de la sección. */
+.chart-section {
   margin-top: var(--space-6);
 }
-.viz-head {
+.chart-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -342,178 +341,23 @@ section.card {
   gap: var(--space-3);
   margin-bottom: var(--space-3);
 }
-.viz {
-  margin: 0;
-}
-.viz-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.viz-legend .swatch {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: var(--space-2);
-  border-radius: 2px;
-  vertical-align: -1px;
-}
-.viz-plot {
-  position: relative;
-  height: 14rem;
-  margin: var(--space-6) 0 0 3.75rem;
-  border-bottom: 1px solid var(--line-strong);
-}
-.viz-gridline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0;
-  border-top: 1px solid var(--line);
-}
-.viz-ylabel {
-  position: absolute;
-  right: 100%;
-  padding-right: var(--space-2);
-  transform: translateY(50%);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-.viz-cols {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-}
-.viz-col {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-}
-.viz-col:not(.is-empty):hover {
-  background: color-mix(in oklch, var(--surface-2) 70%, transparent);
-}
-.viz-col:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-.viz-total {
-  margin-bottom: var(--space-1);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-}
-.viz-stack {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 2px;
-  width: clamp(2px, calc(100% - 2px), 24px);
-}
-.viz-seg {
-  min-height: 2px;
-}
-.viz-seg:last-child {
-  border-radius: 4px 4px 0 0;
-}
-.viz-col:hover .viz-seg,
-.viz-col:focus-visible .viz-seg {
-  filter: brightness(1.12);
-}
-.viz-xaxis {
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  margin-left: 3.75rem;
-  padding-top: var(--space-2);
-}
-.viz-x {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: var(--muted);
-  font-size: var(--text-xs);
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.viz-x small {
-  font-size: var(--text-xs);
-  opacity: 0.8;
-}
-.viz-x.is-overdue {
-  color: var(--warn-text);
-}
-.viz-x .icon {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-.viz[data-view="day"] .viz-x {
-  align-items: flex-start;
-}
-.viz-table {
+.chart-table {
   margin-top: var(--space-3);
 }
-.viz-table > summary {
+.chart-table > summary {
   color: var(--muted);
   font-size: var(--text-sm);
   cursor: pointer;
 }
-.viz-table[open] > summary {
+.chart-table[open] > summary {
   margin-bottom: var(--space-2);
 }
-.viz-notes {
+.chart-notes {
   display: grid;
   gap: var(--space-1);
   margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
-}
-.viz-tip {
-  position: fixed;
-  z-index: 70;
-  min-width: 12rem;
-  max-width: 20rem;
-  padding: var(--space-3);
-  background: var(--surface-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r2);
-  box-shadow: var(--shadow-md);
-  font-size: var(--text-sm);
-  pointer-events: none;
-}
-.viz-tip[hidden] {
-  display: none;
-}
-.viz-tip-title {
-  margin-bottom: var(--space-2);
-  color: var(--muted);
-}
-.viz-tip-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.viz-tip-key {
-  flex: none;
-  width: 0.75rem;
-  height: 3px;
-  border-radius: 2px;
-}
-.viz-tip-row b {
-  margin-left: auto;
-  padding-left: var(--space-3);
-  font-weight: var(--weight-strong);
-}
-.viz-tip-total {
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
 }
 
 /* Cortes del resumen */
