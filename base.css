@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.26.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.28.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -511,6 +511,65 @@
     color: var(--accent-text);
     font-weight: var(--weight-strong);
   }
+  /* Destino con submenú (nav.js, §11.13.10): un botón que abre sus hijos. En el PC se despliega en la barra lateral; en el celular es un destino de la barra
+     inferior que abre una hoja. `.nav-more` es el mismo patrón para «Más»: en el PC sus hijos se ven sueltos, sin botón. */
+  .nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav .nav-group-btn .nav-chevron {
+    margin-left: auto;
+    width: 1rem;
+    height: 1rem;
+    transition: transform var(--t-fast) var(--ease);
+  }
+  .nav .nav-group-btn[aria-expanded="true"] .nav-chevron {
+    transform: rotate(180deg);
+  }
+  .nav-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-left: var(--space-5);
+    padding-left: var(--space-2);
+    border-left: 1px solid var(--line);
+  }
+  .nav-sub[hidden] {
+    display: none;
+  }
+  .nav .nav-group:has(> .nav-sub [aria-current="page"]) > .nav-group-btn {
+    color: var(--accent-text);
+    font-weight: var(--weight-strong);
+  }
+  /* Lenguaje «flyout» (data-submenu="flyout" en el <nav>): los hijos flotan a la derecha del ítem, con el chevron hacia ese lado; nav.js les da la posición */
+  @media (min-width: 45.0625rem) {
+    .nav[data-submenu="flyout"] .nav-group:not(.nav-more) > .nav-sub {
+      position: fixed;
+      z-index: 30;
+      min-width: 12rem;
+      margin: 0;
+      padding: var(--space-2);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      box-shadow: 0 8px 24px color-mix(in oklch, black 22%, transparent);
+    }
+    .nav[data-submenu="flyout"] .nav-group:not(.nav-more) > .nav-group-btn .nav-chevron,
+    .nav[data-submenu="flyout"] .nav-group:not(.nav-more) > .nav-group-btn[aria-expanded="true"] .nav-chevron {
+      transform: rotate(-90deg);
+    }
+  }
+  @media (min-width: 45.0625rem) {
+    .nav-more > .nav-group-btn {
+      display: none;
+    }
+    .nav-more > .nav-sub {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+  }
   .topbar {
     display: none;
   }
@@ -577,6 +636,37 @@
       flex: 1;
       flex-direction: row;
       gap: 0;
+    }
+    .nav-group {
+      flex: 1;
+    }
+    .nav .nav-group-btn .nav-chevron {
+      display: none;
+    }
+    .nav .nav-group:has(> .nav-sub [aria-current="page"]) > .nav-group-btn {
+      background: var(--accent-soft);
+    }
+    .nav-sub {
+      position: fixed;
+      z-index: 30;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: calc(4rem + env(safe-area-inset-bottom) + var(--space-2));
+      margin: 0;
+      padding: var(--space-2);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r2);
+      box-shadow: 0 8px 24px color-mix(in oklch, black 22%, transparent);
+    }
+    .nav .nav-sub a {
+      flex: none;
+      flex-direction: row;
+      justify-content: flex-start;
+      min-height: 3rem;
+      padding: 0 var(--space-3);
+      border-radius: var(--r1);
+      font-size: var(--text-md);
     }
     .nav a,
     .nav button {
@@ -1065,6 +1155,115 @@
   td.num,
   th.text-right {
     text-align: right;
+  }
+  /* Barra de filtros de una tabla (table.js: data-table-facet, data-table-range, data-table-count, data-table-clear): los campos con su etiqueta, envueltos en el celular */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+  }
+  .filters .field {
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 13rem;
+  }
+  .filters .field:has(.date-field) {
+    flex-basis: 11rem;
+  }
+  .filters .filters-end {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-left: auto;
+    min-height: 2.5rem;
+  }
+  /* Selección múltiple de un filtro: un <details> cuyo panel trae casillas */
+  .multi {
+    position: relative;
+  }
+  .multi > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    height: var(--ctrl);
+    padding: 0 var(--space-3);
+    list-style: none;
+    cursor: pointer;
+    background: var(--field);
+    color: var(--text);
+    font-size: var(--text-md);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r1);
+  }
+  .multi > summary::-webkit-details-marker {
+    display: none;
+  }
+  .multi > summary::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg) translateY(-2px);
+  }
+  .multi > summary > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .multi[open] > summary {
+    border-color: var(--accent);
+  }
+  .multi-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r1);
+    box-shadow: 0 8px 24px color-mix(in oklch, black 22%, transparent);
+  }
+  .multi-panel label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.25rem;
+    padding: 0 var(--space-2);
+    border-radius: var(--r1, 4px);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .multi-panel label:hover {
+    background: var(--accent-soft);
+  }
+  .filters-count {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  @media (max-width: 45rem) {
+    .filters .field {
+      flex-basis: 40%;
+      max-width: none;
+    }
+    .filters .field:has(.date-field),
+    .filters .field:has(input[type="search"]) {
+      flex-basis: 100%;
+    }
+    .filters .filters-end {
+      width: 100%;
+      justify-content: space-between;
+    }
   }
   /* En el celular la tabla pasa a lista de tarjetas */
   .list {
@@ -2336,7 +2535,7 @@
   .calendar-dot[data-forma="anillo"][data-tono] { background: none; }
   .calendar-count {
     position: absolute;
-    top: 1px;
+    bottom: 3px;
     right: 3px;
     color: var(--muted);
     font-size: 0.625rem;
@@ -2346,7 +2545,7 @@
   .calendar-sticker {
     position: absolute;
     top: 3px;
-    left: 3px;
+    right: 3px;
     width: 0.6875rem;
     height: 0.6875rem;
     border-radius: 2px;
@@ -2375,11 +2574,13 @@
     position: relative;
     z-index: 1;
   }
+  /* Siempre arriba a la derecha (el número va a la izquierda) y los puntos siempre abajo al medio: ninguna de las dos cosas se configura, así no se tapan entre sí.
+     El ancho de la foto nunca pasa sobre el número: la casilla menos el número de dos cifras y su relleno. */
   .calendar-photo {
     position: absolute;
+    top: 3px;
     right: 3px;
-    bottom: 3px;
-    width: min(3.25rem, 70%);
+    width: min(3.25rem, calc(100% - 2rem));
     aspect-ratio: 1;
     padding: 2px;
     border-radius: 2px;
@@ -2387,6 +2588,13 @@
     box-shadow: 0 1px 3px color-mix(in oklch, black 38%, transparent);
     transform: rotate(4deg);
     pointer-events: auto;
+  }
+  /* En el celular las casillas son angostas: la foto baja bajo el número y ocupa casi todo el ancho, en vez de volverse un ícono */
+  @media (max-width: 40rem) {
+    .calendar[data-size="large"] .calendar-photo {
+      top: 1.6rem;
+      width: min(3.25rem, calc(100% - 10px));
+    }
   }
   .calendar-photo[data-tilt="left"] {
     transform: rotate(-4deg);
@@ -2396,11 +2604,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  .calendar[data-size="large"] .calendar-dots {
-    right: auto;
-    left: var(--space-1);
-    justify-content: flex-start;
   }
   .calendar-sticker.is-key {
     position: static;

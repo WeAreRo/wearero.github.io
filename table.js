@@ -1,4 +1,4 @@
-/*! Meridian table.js v0.1.1 · se sirve desde /meridian/table.js · NO COPIAR (ESTANDAR §11.11)
+/*! Meridian table.js v0.2.0 · se sirve desde /meridian/table.js · NO COPIAR (ESTANDAR §11.11)
  *
  * Orden y filtro de tablas, por atributos (no hay nada que configurar en JavaScript):
  *
@@ -14,6 +14,16 @@
  *
  * Atributos de la <table>:
  *   data-table-filter="#caja"    <input> que filtra las filas (sin distinguir mayúsculas ni tildes); una fila puede traer data-filter con su texto
+ *   data-table-facet="#estado,#persona"  <select> con las opciones que define la app (la vacía = «todos», no filtra), o un grupo de casillas (selección múltiple, ver abajo).
+ *                                Cada fila trae data-facet-<nombre>="valor" (varios valores separados por espacio); <nombre> es el data-facet del control o, si no, su name o id.
+ *                                Las facetas, el rango y el texto se combinan en AND
+ *   Selección múltiple: <details class="multi" id="persona" data-facet-group data-match="all|any"> con <input type="checkbox" value="ana"> dentro. `data-match="all"`: la fila debe
+ *                                tener TODOS los valores marcados («estuvieron Ana y Beto»); `any` (por defecto): al menos uno. Lo decide la app. `[data-multi-label]` dentro del <summary>
+ *                                muestra lo elegido («Ana y Beto» / «Ana o Beto»); en la URL van separados por coma (?persona=ana,beto)
+ *   data-table-range="fecha:#desde,#hasta"  columna de fechas (nombre o posición) y los dos campos aaaa-mm-dd (los de calendario.js); cualquiera puede quedar vacío
+ *   data-table-filter-url        guarda texto, facetas y rango en la URL (?q=…&estado=…&desde=…, con replaceState) y los lee al cargar; el nombre del parámetro es el name o id del control
+ *   data-table-count="#cuenta"   elemento que muestra «N de M»        data-table-clear="#quitar"  botón «Quitar filtros» (queda oculto mientras no haya nada activo)
+ *   data-table-empty="#vacio"    elemento que se muestra cuando hay filas pero el filtro no deja ninguna
  *   data-table-list="#lista"     lista del celular que comparte datos: sus hijos ordenan y filtran igual (cada hijo trae data-<columna>, p. ej. data-name)
  *   data-table-picker="#orden"   <select> del celular: sus option value son los nombres de columna; ordena y se mantiene al día
  *   data-table-default="col:dir" orden inicial si el usuario no eligió uno (col = nombre o posición; dir = asc | desc)
@@ -22,7 +32,7 @@
  * Tres clics en una columna: primer sentido → el contrario → orden original. Los vacíos van siempre al final. El orden elegido se recuerda
  * (localStorage `meridian-table:<ruta>:<id>`). Si las filas cambian (htmx, JavaScript propio), el orden y el filtro se vuelven a aplicar solos.
  *
- * Eventos (en la <table>): `table:sort` {detail: {column, dir}} y `table:filter` {detail: {shown, total}}.
+ * Eventos (en la <table>): `table:sort` {detail: {column, dir}} y `table:filter` {detail: {shown, total, active}} (active = cuántos filtros tienen valor).
  * API: MeridianTable.init(root?) · sort(table, column, dir) (dir "asc" | "desc" | null = original) · refresh(table) · state(table)
  */
 (() => {
@@ -151,20 +161,88 @@
   }
 
   // ───────── Filtro ─────────
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const ctrlName = (el) => el.dataset.facet || el.name || el.id;
+
+  const isGroup = (el) => el.hasAttribute("data-facet-group");
+  const facetValues = (el) => (isGroup(el) ? [...el.querySelectorAll('input[type="checkbox"]:checked')].map((i) => i.value) : el.value ? [el.value] : []);
+  const setFacetValues = (el, values) => {
+    if (isGroup(el)) el.querySelectorAll('input[type="checkbox"]').forEach((i) => { i.checked = values.includes(i.value); });
+    else el.value = values[0] ?? "";
+  };
+  function facetLabel(c) {
+    const out = c.el.querySelector("[data-multi-label]");
+    if (!out) return;
+    const names = [...c.el.querySelectorAll('input[type="checkbox"]:checked')].map((i) => (i.closest("label")?.textContent || i.value).trim());
+    const base = out.dataset.multiLabel || "Todas";
+    out.textContent = names.length ? names.join(c.all ? " y " : " o ") : base;
+  }
+
+  function controls(st) {
+    const f = st.facets.map((el) => ({ el, name: ctrlName(el), values: facetValues(el), all: el.dataset.match === "all" }));
+    const r = st.range ? { col: findCol(st, st.range.col), from: st.range.from?.value.trim() || "", to: st.range.to?.value.trim() || "" } : null;
+    return { f, r };
+  }
+
   function applyFilter(st) {
-    if (!st.filter) return;
-    const q = fold(st.filter.value.trim());
+    if (!st.filter && !st.facets.length && !st.range) return;
+    const q = st.filter ? fold(st.filter.value.trim()) : "";
+    const { f, r } = controls(st);
+    const from = r && ISO.test(r.from) ? r.from : "";
+    const to = r && ISO.test(r.to) ? r.to : "";
+    for (const c of f) if (isGroup(c.el)) facetLabel(c);
+    const active = (q ? 1 : 0) + f.filter((c) => c.values.length).length + (from ? 1 : 0) + (to ? 1 : 0);
     let shown = 0, total = 0;
     st.busy = true;
     for (const container of containers(st)) {
       for (const el of container.children) {
-        const hit = !q || fold(el.dataset.filter ?? el.textContent).includes(q);
+        let hit = !q || fold(el.dataset.filter ?? el.textContent).includes(q);
+        for (const c of f) {
+          if (!hit || !c.values.length) continue;
+          const have = (el.getAttribute(`data-facet-${c.name}`) || "").split(/\s+/);
+          hit = c.all ? c.values.every((v) => have.includes(v)) : c.values.some((v) => have.includes(v));
+        }
+        if (hit && (from || to) && r.col) {
+          const day = toDate(cellValue(el, r.col, r.col.name)).slice(0, 10);
+          hit = !!day && (!from || day >= from) && (!to || day <= to);
+        }
         el.hidden = !hit;
         if (container === st.body) { total++; if (hit) shown++; }
       }
     }
     st.busy = false;
-    st.table.dispatchEvent(new CustomEvent("table:filter", { detail: { shown, total } }));
+    if (st.count) st.count.textContent = `${shown} de ${total}`;
+    if (st.clear) st.clear.hidden = !active;
+    if (st.empty) st.empty.hidden = !(total && !shown);
+    if (st.urlState) writeUrl(st, q ? st.filter.value.trim() : "", f, from, to);
+    st.table.dispatchEvent(new CustomEvent("table:filter", { detail: { shown, total, active } }));
+  }
+
+  // El estado de los filtros en la URL (opt-in): se lee una vez al activar la tabla y se escribe sin recargar ni llenar el historial
+  function readUrl(st) {
+    const p = new URLSearchParams(location.search);
+    const put = (el, key) => { if (el && p.has(key)) el.value = p.get(key); };
+    put(st.filter, "q");
+    for (const el of st.facets) if (p.has(ctrlName(el))) setFacetValues(el, p.get(ctrlName(el)).split(",").filter(Boolean));
+    if (st.range) { put(st.range.from, ctrlName(st.range.from)); put(st.range.to, ctrlName(st.range.to)); }
+  }
+
+  function writeUrl(st, text, f, from, to) {
+    const p = new URLSearchParams(location.search);
+    const set = (key, v) => (v ? p.set(key, v) : p.delete(key));
+    if (st.filter) set("q", text);
+    for (const c of f) set(c.name, c.values.join(","));
+    if (st.range) { set(ctrlName(st.range.from), from); set(ctrlName(st.range.to), to); }
+    const qs = p.toString().replace(/%2C/g, ","); // las comas se dejan legibles
+    const url = location.pathname + (qs ? `?${qs}` : "") + location.hash;
+    if (url !== location.pathname + location.search + location.hash) history.replaceState(history.state, "", url);
+  }
+
+  function clearFilters(st) {
+    if (st.filter) st.filter.value = "";
+    for (const el of st.facets) setFacetValues(el, []);
+    if (st.range) { if (st.range.from) st.range.from.value = ""; if (st.range.to) st.range.to.value = ""; }
+    applyFilter(st);
   }
 
   // ───────── Activar una tabla ─────────
@@ -180,11 +258,19 @@
       list: q(table.dataset.tableList),
       filter: q(table.dataset.tableFilter),
       picker: q(table.dataset.tablePicker),
+      facets: (table.dataset.tableFacet || "").split(",").map((x) => q(x.trim())).filter(Boolean),
+      range: null,
+      count: q(table.dataset.tableCount),
+      clear: q(table.dataset.tableClear),
+      empty: q(table.dataset.tableEmpty),
+      urlState: table.dataset.tableFilterUrl !== undefined,
       remember: table.dataset.tableRemember !== "false",
       cols: [],
       sort: null,
       busy: false,
     };
+    const rg = (table.dataset.tableRange || "").split(":");
+    if (rg.length === 2) { const [a, b] = rg[1].split(",").map((x) => q(x.trim())); if (a || b) st.range = { col: rg[0].trim(), from: a, to: b }; }
     tables.set(table, st);
     [...table.tHead.rows[table.tHead.rows.length - 1].cells].forEach((th, index) => {
       if (th.dataset.nosort !== undefined || !th.textContent.trim()) return;
@@ -203,7 +289,19 @@
       if (col) sort(table, col.name, firstDir(st, col));
       else sort(table, null, null);
     });
-    st.filter?.addEventListener("input", () => applyFilter(st));
+    const again = () => applyFilter(st);
+    st.filter?.addEventListener("input", again);
+    for (const el of st.facets) {
+      el.addEventListener("change", again);
+      if (isGroup(el)) {
+        // el panel se cierra al tocar fuera o con Escape
+        document.addEventListener("click", (e) => { if (el.open && !el.contains(e.target)) el.open = false; });
+        el.addEventListener("keydown", (e) => { if (e.key === "Escape" && el.open) { el.open = false; el.querySelector("summary")?.focus(); } });
+      }
+    }
+    for (const el of [st.range?.from, st.range?.to]) { el?.addEventListener("input", again); el?.addEventListener("change", again); }
+    st.clear?.addEventListener("click", () => clearFilters(st));
+    if (st.urlState) readUrl(st);
     // el orden elegido, o el de data-table-default
     const saved = load(st);
     const def = table.dataset.tableDefault?.split(":");
