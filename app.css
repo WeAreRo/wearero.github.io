@@ -99,43 +99,6 @@ td.url-column {
 .table-wrap .table {
   border: 0;
 }
-.nav-title {
-  margin: var(--space-4) 0 var(--space-1);
-  padding: 0 var(--space-3);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-}
-.nav-group > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: var(--space-4) 0 var(--space-1);
-  padding: 0 var(--space-3);
-  min-height: var(--ctrl);
-  border-radius: var(--r1);
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-strong);
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-}
-.nav-group > summary::-webkit-details-marker {
-  display: none;
-}
-.nav-group > summary:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.nav-group > summary .icon {
-  width: 1rem;
-  height: 1rem;
-  transition: transform var(--t-fast) var(--ease);
-}
-.nav-group:not([open]) > summary .icon {
-  transform: rotate(-90deg);
-}
 .nav a .num {
   margin-left: auto;
   color: var(--muted);
@@ -321,6 +284,10 @@ td.url-column {
 .form.card + .card {
   margin-top: var(--space-4);
 }
+/* en una cuadrícula las tarjetas parten todas de la misma línea (si no, `.card + .card` baja a las vecinas) */
+.stats > .card + .card {
+  margin-top: 0;
+}
 .form.card {
   max-width: var(--w-read);
 }
@@ -340,6 +307,11 @@ section.card {
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-3);
+}
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }
 .chart-table {
   margin-top: var(--space-3);
