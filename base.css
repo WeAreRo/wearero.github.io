@@ -2079,7 +2079,7 @@
   .toast-error > .icon {
     color: var(--danger);
   }
-  /* Los avisos de error no se van solos: llevan un botón para cerrarlos (aria-label="Cerrar aviso") */
+  /* Todo aviso lleva un botón para cerrarlo (aria-label="Cerrar aviso"); los de error además no se van solos */
   .toast > .btn-icon {
     margin-left: auto;
     margin-right: calc(var(--space-2) * -1);
