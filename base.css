@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.28.1 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.29.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -1346,6 +1346,40 @@
       margin-inline: calc(var(--space-4) * -1);
       padding-inline: var(--space-4);
     }
+  }
+  /* Encabezado fijo con la acción de la página («Guardar» en Ajustes, §11.6): sin fondo arriba; pegado, nav.js agrega `.is-stuck` y se
+     vuelve opaco como una tarjeta (un fondo permanente se ve como un parche sobre el ambiente de la app). */
+  .page-head.is-fixed {
+    position: sticky;
+    top: var(--nav-top);
+    z-index: 8;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-inline: calc(var(--space-4) * -1);
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--r2);
+    transition:
+      background-color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      box-shadow var(--t-fast) var(--ease);
+  }
+  .page-head.is-fixed > :first-child {
+    min-width: 0;
+  }
+  .page-head.is-fixed > .btn,
+  .page-head.is-fixed > .row {
+    flex: none;
+    width: auto;
+  }
+  .page-head.is-fixed.is-stuck {
+    background: var(--surface);
+    border-color: var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  /* al enfocar un campo con el teclado, no queda debajo del encabezado */
+  :root:has(.page-head.is-fixed) {
+    scroll-padding-top: calc(var(--nav-top) + 5rem);
   }
   /* Volver: sube al padre. Con migas al lado dice «Volver»; solo, lleva el nombre del padre. En pantallas angostas (menos de 30 rem)
      queda solo el ícono; `.show-text` conserva el texto. */
