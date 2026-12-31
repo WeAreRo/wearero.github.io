@@ -1,4 +1,4 @@
-/*! Meridian base.css v0.29.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
+/*! Meridian base.css v0.30.0 · copia de ~/Meridian/css/base.css · NO EDITAR (ESTANDAR §11)
  *
  * Qué trae: tokens (escalas), las seis perillas de personalidad, tema claro/oscuro y los componentes
  * comunes. Lo propio de cada app va en app.css, que se carga DESPUÉS y siempre gana (esto va en capas).
@@ -2171,10 +2171,10 @@
   .btn-bell {
     position: relative;
   }
-  .btn-bell[data-level="urgente"] {
+  .btn-bell[data-level="urgent"] {
     color: var(--warn-text);
   }
-  .btn-bell[data-level="critico"] {
+  .btn-bell[data-level="critical"] {
     color: var(--danger-text);
   }
   .badge {
@@ -2196,10 +2196,12 @@
   .badge[hidden] {
     display: none;
   }
+  .badge-urgent,
   .badge-urgente {
     background: var(--warn);
     color: oklch(0.2 0.03 80);
   }
+  .badge-critical,
   .badge-critico {
     background: var(--danger-fill);
     color: #fff;
@@ -2275,11 +2277,11 @@
     font-size: var(--text-xs);
     font-weight: 600;
   }
-  .notif-urgente .notif-level {
+  .notif-urgent .notif-level {
     background: var(--warn-bg);
     color: var(--warn-text);
   }
-  .notif-critico .notif-level {
+  .notif-critical .notif-level {
     background: var(--danger-bg);
     color: var(--danger-text);
   }
