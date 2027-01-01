@@ -20,7 +20,7 @@
  *   Selección múltiple: <details class="multi" id="persona" data-facet-group data-match="all|any"> con <input type="checkbox" value="ana"> dentro. `data-match="all"`: la fila debe
  *                                tener TODOS los valores marcados («estuvieron Ana y Beto»); `any` (por defecto): al menos uno. Lo decide la app. `[data-multi-label]` dentro del <summary>
  *                                muestra lo elegido («Ana y Beto» / «Ana o Beto»); en la URL van separados por coma (?persona=ana,beto)
- *   data-table-range="fecha:#desde,#hasta"  columna de fechas (nombre o posición) y los dos campos aaaa-mm-dd (los de calendario.js); cualquiera puede quedar vacío
+ *   data-table-range="fecha:#desde,#hasta"  columna de fechas (nombre o posición) y los dos campos aaaa-mm-dd (los de calendar.js); cualquiera puede quedar vacío
  *   data-table-filter-url        guarda texto, facetas y rango en la URL (?q=…&estado=…&desde=…, con replaceState) y los lee al cargar; el nombre del parámetro es el name o id del control
  *   data-table-count="#cuenta"   elemento que muestra «N de M»        data-table-clear="#quitar"  botón «Quitar filtros» (queda oculto mientras no haya nada activo)
  *   data-table-empty="#vacio"    elemento que se muestra cuando hay filas pero el filtro no deja ninguna

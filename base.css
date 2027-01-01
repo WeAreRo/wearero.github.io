@@ -2136,7 +2136,7 @@
       max-width: none;
     }
   }
-  /* avisos.js: el contenedor es un popover manual (así queda por encima de un <dialog> modal abierto) */
+  /* ui.js: el contenedor es un popover manual (así queda por encima de un <dialog> modal abierto) */
   .toasts[popover] {
     inset: auto var(--space-5) var(--space-5) auto;
     margin: 0;
@@ -2315,7 +2315,7 @@
     }
   }
 
-  /* Calendario (§11.9): lo dibuja calendario.js. Los colores van siempre con su texto (leyenda, motivo, aria-label) */
+  /* Calendario (§11.9): lo dibuja calendar.js. Los colores van siempre con su texto (leyenda, motivo, aria-label) */
   .date-field {
     position: relative;
     display: flex;
@@ -2775,7 +2775,7 @@
   @keyframes calendar-zoom-out { from { opacity: 0; transform: scale(0.94); } }
   .calendar-pop,
   .clock-pop {
-    position: fixed; /* lo ubica calendario.js junto al campo: así ni un <dialog> ni un contenedor con scroll lo cortan */
+    position: fixed; /* lo ubica calendar.js junto al campo: así ni un <dialog> ni un contenedor con scroll lo cortan */
     top: 0;
     left: 0;
     z-index: 80;
@@ -3064,7 +3064,7 @@
     gap: var(--space-2);
     margin-top: var(--space-4);
   }
-  /* Ventana de formulario (avisos.js, MeridianUI.modal): al centro en el PC, sube desde abajo en el celular */
+  /* Ventana de formulario (ui.js, MeridianUI.modal): al centro en el PC, sube desde abajo en el celular */
   body.modal-open {
     overflow: hidden;
   }
@@ -3128,7 +3128,7 @@
     margin-right: auto;
   }
 
-  /* Hoja inferior (avisos.js, MeridianUI.sheet): sube desde abajo; en el PC es una tarjeta al centro */
+  /* Hoja inferior (ui.js, MeridianUI.sheet): sube desde abajo; en el PC es una tarjeta al centro */
   .sheet-backdrop {
     position: fixed;
     inset: 0;
