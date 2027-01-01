@@ -447,3 +447,17 @@ body:has(.sidebar)::before {
     display: none;
   }
 }
+.entry-actions {
+  flex-wrap: wrap;
+}
+/* En la barra del celular el contador va encima del ícono: como una línea más, desbordaba la barra. */
+@media (max-width: 768px) {
+  .nav > a[href="/inbox"] {
+    position: relative;
+  }
+  .nav > a[href="/inbox"] .num {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-2);
+  }
+}
